@@ -266,7 +266,6 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
   <div class="reel-slides" id="reelSlides"></div>
   <canvas id="reelCanvas" class="reel-canvas" aria-label="10-second food video player"></canvas>
   <video id="reelVid" class="reel-video" autoplay muted loop playsinline style="display:none;position:absolute;inset:0"></video>
-  <audio id="reelAudio" src="kitchen-music.mp3" loop preload="metadata"></audio>
   <div class="reel-scrim"></div>
   <div class="yt-flash" id="ytFlash" aria-hidden="true"></div>
   <div class="reel-top">
@@ -589,14 +588,6 @@ var adFilter="All";
  var dishes=[];
  MENU.forEach(function(m){m.i.forEach(function(it){dishes.push({cat:m.c,name:it[0],img:it[1],desc:it[2],price:it[3],tag:it[4]||"",mp4:DISH_VIDEOS[it[0]]||"",cold:!!COLD_ITEMS[it[0]]})})});
  var idx=0,playing=true,elapsed=0,dur=10000,lastTs=0,lastBeat=-1,soundOn=false,audioCtx=null,scrubbing=false;
- var musicEl=document.getElementById("reelAudio"),musicOk=!!musicEl,reelInView=true;
- if(musicEl){musicEl.volume=0.6;musicEl.addEventListener("error",function(){musicOk=false});}
- function syncMusic(){
-  if(!musicEl||!musicOk)return;
-  if(soundOn&&playing&&reelInView&&!document.hidden){var pr=musicEl.play();if(pr&&pr.catch)pr.catch(function(){});}
-  else musicEl.pause();
- }
- document.addEventListener("visibilitychange",syncMusic);
  var slidesEl=$("reelSlides"),thumbsEl=$("reelThumbs"),vidEl=$("reelVid"),canvas=$("reelCanvas"),box=$("reelBox");
  var ctx=canvas&&canvas.getContext?canvas.getContext("2d"):null;
  var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -632,11 +623,9 @@ var adFilter="All";
   snd.innerHTML=soundOn?SVG_VOL:SVG_MUTE;
   snd.setAttribute("aria-pressed",soundOn?"true":"false");
   snd.setAttribute("aria-label",soundOn?"Mute sound":"Unmute sound");
-  syncMusic();
  }
  function playCue(beat){
   if(!soundOn)return;
-  if(musicEl&&musicOk)return;
   try{
    var AC=window.AudioContext||window.webkitAudioContext;
    if(!AC)return;
@@ -823,7 +812,6 @@ var adFilter="All";
   cart[d.name]=cart[d.name]||{p:d.price,q:0};cart[d.name].q++;
   drawMenu();drawCart();show();
  };
- if(window.IntersectionObserver){new IntersectionObserver(function(en){reelInView=en[0].isIntersecting;syncMusic();},{threshold:0.15}).observe(box);}
  show();
  var adClock=0,adCards=[],renderedAdFilter=null;
  function drawAdCards(dt){
